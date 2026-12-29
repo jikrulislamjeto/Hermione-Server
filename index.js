@@ -1,42 +1,19 @@
-import express from 'express';
-import cors from 'cors';
-import 'dotenv/config'
-import { MongoClient } from 'mongodb';
+import { createApp } from "./src/app.js";
+import { config } from "./src/config/env.js";
+import { connectToMongoDB } from "./src/config/db.js";
 
-const app = express();
-const port = process.env.PORT || 5000;
+const app = createApp();
 
-// middleware
-app.use(express.json());
-app.use(cors());
-
-
-const client = new MongoClient(`mongodb://${process.env.DB_USER}:${process.env.DB_PASSWORD}@ac-ddyxz3o-shard-00-00.3ylmuh3.mongodb.net:27017,ac-ddyxz3o-shard-00-01.3ylmuh3.mongodb.net:27017,ac-ddyxz3o-shard-00-02.3ylmuh3.mongodb.net:27017/?ssl=true&replicaSet=atlas-alp71r-shard-0&authSource=admin`);
-
-export async function connectToMongoDB() {
-    try {
-        await client.connect();
-        console.log("You successfully connected to MongoDB!");
-        return client;
-    } catch (err) {
-        console.dir(err);
-    }
+async function start() {
+  await connectToMongoDB();
+  app.listen(config.port, () => {
+    console.log(`Kindora API running on port ${config.port}`);
+  });
 }
 
-const connectedClient = await connectToMongoDB();
-const database = connectedClient.db("hermionedb");
-const users = database.collection("user");
-
-app.get('/', (req, res) => {
-    res.send('Hermione is running!');
+start().catch((error) => {
+  console.error("Failed to start Kindora API:", error);
+  process.exit(1);
 });
 
-app.get('/users', async (req, res) => {
-    const cursor = users.find({});
-    const result = await cursor.toArray();
-    res.send(result);
-})
-
-app.listen(port, () => {
-    console.log(`Hermione is running on port ${port}`);
-}); 
+export default app;
