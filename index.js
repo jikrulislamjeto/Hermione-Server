@@ -1,8 +1,6 @@
-import { createApp } from "./src/app.js";
+import app from "./src/app.js";
 import { config } from "./src/config/env.js";
 import { connectToMongoDB } from "./src/config/db.js";
-
-const app = createApp();
 
 async function start() {
   await connectToMongoDB();

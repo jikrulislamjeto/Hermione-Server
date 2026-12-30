@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { config } from "./config/env.js";
+import { connectToMongoDB } from "./config/db.js";
 import { eventRouter } from "./routes/event.routes.js";
 import { joinedRouter } from "./routes/joined.routes.js";
 import { userRouter } from "./routes/user.routes.js";
@@ -33,6 +34,17 @@ export function createApp() {
     res.json({ status: "ok", service: "Kindora API" });
   });
 
+  // Vercel runs this app as a serverless function, so a connection must be
+  // established lazily for API requests instead of relying on index.js startup.
+  app.use(async (_req, _res, next) => {
+    try {
+      await connectToMongoDB();
+      next();
+    } catch (error) {
+      next(error);
+    }
+  });
+
   app.use("/api/events", eventRouter);
   app.use("/api/joined-events", joinedRouter);
   app.use("/api/users", userRouter);
@@ -42,3 +54,7 @@ export function createApp() {
 
   return app;
 }
+
+const app = createApp();
+
+export default app;

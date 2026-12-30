@@ -3,19 +3,38 @@ import { config } from "./env.js";
 
 let client = null;
 let database = null;
+let connectionPromise = null;
 
 export async function connectToMongoDB() {
   if (database) return database;
 
-  client = new MongoClient(config.mongoUri, {
-    serverSelectionTimeoutMS: 10000,
-  });
+  if (!connectionPromise) {
+    connectionPromise = (async () => {
+      let nextClient = null;
+      try {
+        nextClient = new MongoClient(config.mongoUri, {
+          serverSelectionTimeoutMS: 10000,
+        });
+        await nextClient.connect();
+        const nextDatabase = nextClient.db(config.dbName);
+        await ensureIndexes(nextDatabase);
+        client = nextClient;
+        database = nextDatabase;
+        console.log(`Connected to MongoDB database "${config.dbName}"`);
+        return nextDatabase;
+      } catch (error) {
+        if (nextClient) {
+          await nextClient.close().catch(() => {});
+        }
+        throw error;
+      }
+    })().catch((error) => {
+      connectionPromise = null;
+      throw error;
+    });
+  }
 
-  await client.connect();
-  database = client.db(config.dbName);
-  await ensureIndexes(database);
-  console.log(`Connected to MongoDB database "${config.dbName}"`);
-  return database;
+  return connectionPromise;
 }
 
 export function getDatabase() {
@@ -57,4 +76,5 @@ export async function closeMongoConnection() {
     client = null;
     database = null;
   }
+  connectionPromise = null;
 }
