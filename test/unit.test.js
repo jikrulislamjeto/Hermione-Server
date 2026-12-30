@@ -12,7 +12,14 @@ import {
   serializeParticipant,
   serializeUser,
 } from "../src/services/event.serializer.js";
-import { HttpError, asyncHandler, isValidHttpUrl, isValidObjectId } from "../src/utils/http.js";
+import {
+  HttpError,
+  asyncHandler,
+  isValidHttpUrl,
+  isValidLocalEventImagePath,
+  isValidObjectId,
+  isValidThumbnail,
+} from "../src/utils/http.js";
 
 const futureDate = (days = 5) =>
   new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
@@ -91,6 +98,43 @@ test("validateEventPayload rejects invalid event type and non-http thumbnail", (
   assert.equal(result.valid, false);
   assert.ok(result.errors.eventType);
   assert.ok(result.errors.thumbnail);
+});
+
+test("validateEventPayload accepts safe local /events/ thumbnails and rejects unsafe paths", () => {
+  for (const thumbnail of [
+    "/events/winter-clothes.png",
+    "/events/buriganga-cleanup.png",
+    "/events/nested/cover.png",
+  ]) {
+    const payload = validEvent();
+    payload.thumbnail = `  ${thumbnail}  `;
+    const result = validateEventPayload(payload);
+    assert.equal(result.valid, true, `${thumbnail} should be accepted`);
+    assert.equal(result.value.thumbnail, thumbnail);
+  }
+
+  for (const thumbnail of [
+    "//example.com/cover.png",
+    "/events/../secret.png",
+    "/events/sub/../../secret.png",
+    "/events//cover.png",
+    "/events/",
+    "/events/cover.png/",
+    "/other/cover.png",
+    "/events/cover.png?size=large",
+    "/events/cover.png#fragment",
+    "/events/cover\\image.png",
+    "/events/cover image.png",
+    "ftp://example.com/cover.png",
+    "javascript:alert(1)",
+    "data:image/png;base64,abc",
+  ]) {
+    const payload = validEvent();
+    payload.thumbnail = thumbnail;
+    const result = validateEventPayload(payload);
+    assert.equal(result.valid, false, `${thumbnail} should be rejected`);
+    assert.ok(result.errors.thumbnail, `${thumbnail} should report a thumbnail error`);
+  }
 });
 
 test("validateEventPayload rejects past and invalid event dates", () => {
@@ -222,6 +266,18 @@ test("http helpers validate ObjectIds, URLs and HttpError payloads", () => {
   assert.equal(isValidHttpUrl("javascript:alert(1)"), false);
   assert.equal(isValidHttpUrl(""), false);
   assert.equal(isValidHttpUrl("not a url"), false);
+
+  assert.equal(isValidLocalEventImagePath("/events/winter-clothes.png"), true);
+  assert.equal(isValidLocalEventImagePath("/events/buriganga-cleanup.png"), true);
+  assert.equal(isValidLocalEventImagePath("//example.com/x.png"), false);
+  assert.equal(isValidLocalEventImagePath("/events/../x.png"), false);
+  assert.equal(isValidLocalEventImagePath("ftp://example.com/x.png"), false);
+
+  assert.equal(isValidThumbnail("https://example.com/cover.jpg"), true);
+  assert.equal(isValidThumbnail("http://example.com/cover.jpg"), true);
+  assert.equal(isValidThumbnail("/events/winter-clothes.png"), true);
+  assert.equal(isValidThumbnail("//example.com/cover.jpg"), false);
+  assert.equal(isValidThumbnail("javascript:alert(1)"), false);
 
   const error = new HttpError(400, "Bad input", { title: "Required" });
   assert.equal(error.status, 400);

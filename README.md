@@ -153,7 +153,7 @@ Authorization: Bearer <Better Auth JWT>
 }
 ```
 
-- **Validation:** `title` 3–120 chars; `description` 10–3000 chars; `eventType` must be in `EVENT_TYPES`; `thumbnail` valid `http(s)` URL; `location` 2–160 chars; `eventDate` valid ISO date in the future. Strings are trimmed.
+- **Validation:** `title` 3–120 chars; `description` 10–3000 chars; `eventType` must be in `EVENT_TYPES`; `thumbnail` valid `http(s)` URL or safe local path starting with `/events/` (no `..`, `//`, query/hash, or other schemes); `location` 2–160 chars; `eventDate` valid ISO date in the future. Strings are trimmed.
 - **Responses:** `201` `{ message, event }` · `400` validation errors · `401` missing/invalid token.
 
 #### `GET /api/events` — List events
@@ -315,6 +315,6 @@ npm run test:e2e  # 65 live checks: auth, JWT, events, joins, ownership, profile
 ## Notes & Limitations
 
 - Google OAuth is configured on the **client** (Better Auth). The server needs no Google credentials; it only verifies Better Auth JWTs.
-- No event image upload endpoint is provided; `thumbnail` is a validated URL stored as-is.
+- No event image upload endpoint is provided; `thumbnail` is a validated `http(s)` URL or safe local `/events/...` path (served from the client's `public/events/` folder) stored as-is.
 - A `joined_events` row keeps a snapshot of event fields for convenience, but `GET /api/joined-events` resolves live event documents so updated or deleted events are reflected correctly.
 - There is no public endpoint to list all users or fetch arbitrary profiles; only the authenticated user's own profile is exposed.

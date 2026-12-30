@@ -25,3 +25,16 @@ export function isValidHttpUrl(value) {
     return false;
   }
 }
+
+export function isValidLocalEventImagePath(value) {
+  if (typeof value !== "string") return false;
+  const path = value.trim();
+  if (!path.startsWith("/events/") || path.length <= "/events/".length) return false;
+  if (path.includes("..") || path.includes("\\") || path.includes("//")) return false;
+  if (/[?#]/.test(path)) return false;
+  return /^\/events\/[A-Za-z0-9._~/-]+$/.test(path) && !path.endsWith("/");
+}
+
+export function isValidThumbnail(value) {
+  return isValidHttpUrl(value) || isValidLocalEventImagePath(value);
+}

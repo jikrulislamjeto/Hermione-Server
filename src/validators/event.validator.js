@@ -1,4 +1,4 @@
-import { isValidHttpUrl } from "../utils/http.js";
+import { isValidHttpUrl, isValidThumbnail } from "../utils/http.js";
 
 export const EVENT_TYPES = [
   "Cleanup",
@@ -53,12 +53,13 @@ export function validateEventPayload(body, { partial = false } = {}) {
     }
   }
 
-  // Thumbnail URL
+  // Thumbnail URL or local /events/ image path
   if (!partial || has("thumbnail")) {
     const thumbnail = typeof source.thumbnail === "string" ? source.thumbnail.trim() : "";
-    if (!thumbnail) errors.thumbnail = "Thumbnail image URL is required.";
-    else if (!isValidHttpUrl(thumbnail))
-      errors.thumbnail = "Thumbnail must be a valid http(s) image URL.";
+    if (!thumbnail) errors.thumbnail = "Thumbnail image URL or path is required.";
+    else if (!isValidThumbnail(thumbnail))
+      errors.thumbnail =
+        "Thumbnail must be a valid http(s) URL or a local /events/ image path.";
     else value.thumbnail = thumbnail;
   }
 

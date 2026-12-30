@@ -43,7 +43,7 @@ const SAMPLE_EVENTS = [
     description:
       "Help us bring warmth to families facing the winter chill. We are collecting clean winter clothes, blankets, sweaters, and socks for children and elderly residents in Mirpur 10. Volunteers will sort donations by size, pack care bags, and support the distribution desk. Please bring a reusable bag if you can; donations can also be dropped off at the community center from 9:30 AM.",
     eventType: "Donation",
-    thumbnail: thumb("1559027615-cd4628902d4a"),
+    thumbnail: "/events/winter-clothes.png",
     location: "Mirpur 10 Community Center, Dhaka",
     daysFromNow: 4,
   },
@@ -61,7 +61,7 @@ const SAMPLE_EVENTS = [
     description:
       "Let's restore a cleaner riverside for everyone. Our morning cleanup will focus on plastic waste, bottles, and litter along the Sadarghat promenade. We will work in small teams, separate recyclables, and weigh what we collect. Bags, gloves, and pickup sticks are supplied; please bring a refillable water bottle and wear closed shoes.",
     eventType: "Cleanup",
-    thumbnail: thumb("1532629345422-7515f3d16bb6"),
+    thumbnail: "/events/buriganga-cleanup.png",
     location: "Buriganga Riverside, Sadarghat, Dhaka",
     daysFromNow: 12,
   },
