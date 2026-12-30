@@ -50,6 +50,7 @@ test/
   unit.test.js                    # Validator, serializer and helper unit tests
 scripts/
   e2e.mjs                         # Live end-to-end integration test (creates + cleans its own data)
+  seed-events.mjs                 # Idempotent sample-event seeder using the real auth + API flow
 ```
 
 ---
@@ -68,6 +69,9 @@ Copy `.env.example` to `.env` and fill in real values:
 | `JWT_ALGORITHMS` | No | `EdDSA` | Comma-separated accepted JWT algorithms (Better Auth JWT plugin signs with EdDSA). |
 | `JWT_ISSUER` | No | value of `BETTER_AUTH_URL` | Expected `iss` claim. |
 | `JWT_AUDIENCE` | No | value of `BETTER_AUTH_URL` | Expected `aud` claim. |
+| `SEED_ORGANIZER_NAME` | No | `Kindora Community Team` | Organizer display name used by `npm run seed`. |
+| `SEED_ORGANIZER_EMAIL` | For seeding | — | Organizer email used by `npm run seed` (created on first run, signed in on later runs). |
+| `SEED_ORGANIZER_PASSWORD` | For seeding | — | Organizer password used by `npm run seed` (must meet Better Auth rules: uppercase, lowercase, 6+ characters). |
 
 > Never commit `.env`. Only `.env.example` is tracked.
 
@@ -94,6 +98,17 @@ On startup the server connects to MongoDB, ensures indexes, logs `Connected to M
 | `npm run dev` | Start with file watching. |
 | `npm test` | Run unit tests (`node --test`, no DB or servers needed). |
 | `npm run test:e2e` | Run the live integration suite against the running client (port 3000) and server (port 5000). |
+| `npm run seed` | Create six realistic upcoming sample events through Better Auth + the real event API. Idempotent: skips titles the organizer already has upcoming. Requires both servers running and the `SEED_ORGANIZER_*` variables. |
+
+### Sample Events (`npm run seed`)
+
+The seeder signs up (or signs in) the organizer account via `${CLIENT_URL}/api/auth`, requests a Better Auth JWT, and calls `POST /api/events` with that bearer token — so every sample event has a real MongoDB `_id`, creator snapshot, and validation history like any user-created event. Nothing is hardcoded in the frontend. Run it after both the client and server are up:
+
+```bash
+npm run seed
+```
+
+Use `CLIENT_URL` / `API_URL` to override the default `http://localhost:3000` and `http://localhost:5000` endpoints.
 
 ---
 
